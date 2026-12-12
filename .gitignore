@@ -1,0 +1,20 @@
+# This folder also holds other coursework. Everything is ignored by default,
+# and only the project files listed below are tracked.
+/*
+!/.gitignore
+!/README.md
+!/DATABASE_DESIGN.md
+!/app.py
+!/db.py
+!/schema.sql
+!/seed.sql
+!/requirements.txt
+!/index_benchmark.py
+!/run_local.sh
+!/templates/
+!/tests/
+!/public/
+
+__pycache__/
+*.pyc
+.DS_Store

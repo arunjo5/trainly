@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Workouts{% endblock %} · Trainly</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="{{ url_for('list_workouts') }}">Trainly</a>
+        <nav>
+            <a href="{{ url_for('list_workouts') }}" {% if request.endpoint == 'list_workouts' %}class="active"{% endif %}>Workouts</a>
+            <a href="{{ url_for('create_workout') }}" {% if request.endpoint == 'create_workout' %}class="active"{% endif %}>Add workout</a>
+            <a href="{{ url_for('report') }}" {% if request.endpoint == 'report' %}class="active"{% endif %}>Report</a>
+        </nav>
+    </header>
+
+    <main>
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+        <p class="flash {{ category }}">{{ message }}</p>
+        {% endfor %}
+
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

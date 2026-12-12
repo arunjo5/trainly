@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% set heading = 'Edit workout' if workout_id else 'Add workout' %}
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+<h1>{{ heading }}</h1>
+
+<form method="post" class="card">
+    <div class="fields">
+        <label>Member
+            <select name="member_id" required>
+                <option value="">Select a member</option>
+                {% for m in members %}
+                <option value="{{ m.member_id }}" {% if m.member_id == workout.member_id %}selected{% endif %}>{{ m.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>Workout type
+            <select name="type_id" required>
+                <option value="">Select a type</option>
+                {% for t in types %}
+                <option value="{{ t.type_id }}" {% if t.type_id == workout.type_id %}selected{% endif %}>{{ t.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>Location
+            <select name="location_id" required>
+                <option value="">Select a location</option>
+                {% for l in locations %}
+                <option value="{{ l.location_id }}" {% if l.location_id == workout.location_id %}selected{% endif %}>{{ l.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>Date
+            <input type="date" name="workout_date" value="{{ workout.workout_date or '' }}" required>
+        </label>
+
+        <label>Duration (minutes)
+            <input type="number" name="duration_min" min="1" max="1440"
+                   value="{{ workout.duration_min if workout.duration_min is not none else '' }}" required>
+        </label>
+
+        <label>Calories burned
+            <input type="number" name="calories" min="0" max="20000"
+                   value="{{ workout.calories if workout.calories is not none else '' }}" required>
+        </label>
+
+        <label class="wide">Notes
+            <input type="text" name="notes" maxlength="500" value="{{ workout.notes or '' }}">
+        </label>
+    </div>
+
+    <h2>Exercises</h2>
+    <p class="hint">Tick each exercise done in this workout, then enter sets and reps.</p>
+    <div class="table-wrap">
+        <table class="exercise-table">
+            <thead>
+                <tr><th></th><th>Exercise</th><th>Muscle group</th><th>Sets</th><th>Reps</th></tr>
+            </thead>
+            <tbody>
+                {% for ex in exercises %}
+                {% set chosen = selected.get(ex.exercise_id) %}
+                <tr>
+                    <td><input type="checkbox" name="exercise_ids" id="ex{{ ex.exercise_id }}"
+                               value="{{ ex.exercise_id }}" {% if chosen %}checked{% endif %}></td>
+                    <td><label for="ex{{ ex.exercise_id }}">{{ ex.name }}</label></td>
+                    <td>{{ ex.muscle_group }}</td>
+                    <td><input type="number" name="sets_{{ ex.exercise_id }}" min="1" max="100"
+                               aria-label="Sets for {{ ex.name }}"
+                               value="{{ chosen.sets if chosen and chosen.sets is not none else '' }}"></td>
+                    <td><input type="number" name="reps_{{ ex.exercise_id }}" min="1" max="1000"
+                               aria-label="Reps for {{ ex.name }}"
+                               value="{{ chosen.reps if chosen and chosen.reps is not none else '' }}"></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="button">{{ 'Save changes' if workout_id else 'Add workout' }}</button>
+        <a href="{{ url_for('list_workouts') }}">Cancel</a>
+    </div>
+</form>
+
+<script>
+    // A new workout defaults to today's date on the user's own clock.
+    var dateInput = document.querySelector('input[name="workout_date"]');
+    if (!dateInput.value) {
+        var now = new Date();
+        dateInput.value = now.getFullYear() + '-' +
+            String(now.getMonth() + 1).padStart(2, '0') + '-' +
+            String(now.getDate()).padStart(2, '0');
+    }
+
+    // Sets and reps are only editable for ticked exercises.
+    document.querySelectorAll('.exercise-table tbody tr').forEach(function (row) {
+        var box = row.querySelector('input[type="checkbox"]');
+        var numbers = row.querySelectorAll('input[type="number"]');
+        function sync(fillDefaults) {
+            numbers.forEach(function (input, i) {
+                input.disabled = !box.checked;
+                input.required = box.checked;
+                if (fillDefaults && box.checked && input.value === '') {
+                    input.value = i === 0 ? 3 : 10;
+                }
+            });
+        }
+        box.addEventListener('change', function () { sync(true); });
+        sync(false);
+    });
+</script>
+{% endblock %}
